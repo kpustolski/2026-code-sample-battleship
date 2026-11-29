@@ -107,8 +107,13 @@ public class OverlayView : MonoBehaviour, IViewModelReceiver<OverlayViewModel>
 
     private void OnActionButtonClicked()
     {
+        if (_overlayViewModel == null)
+        {
+            return;
+        }
+
         _overlayViewModel.SetShowOverlayView(false);
-        _overlayViewModel.ActionButtonCallback.Invoke();
+        _overlayViewModel.ActionButtonCallback?.Invoke();
     }
     #endregion
 }

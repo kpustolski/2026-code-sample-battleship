@@ -50,7 +50,6 @@ public partial class GameManager : MonoBehaviour, IGameManager
 
     private OverlayView _currentGameOverOverlayView;
     private OverlayView _currentTitleOverlayView;
-    private OverlayViewModel _currentTitleOverlayViewModel;
     private GameView _currentGameView;
     private GameViewModel _currentGameViewModel;
     private int _totalAttemptsLeft;
@@ -165,7 +164,7 @@ public partial class GameManager : MonoBehaviour, IGameManager
 
     public void ResetGameView()
     {
-        if (_currentGameOverOverlayView.ViewModel != null)
+        if (_currentGameOverOverlayView != null && _currentGameOverOverlayView.ViewModel != null)
         {
             _currentGameOverOverlayView.ViewModel.SetShowOverlayView(false);
         }
