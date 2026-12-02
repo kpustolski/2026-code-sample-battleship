@@ -17,15 +17,13 @@ public partial class GameManager : MonoBehaviour, IGameManager
     [SerializeField]
     private Transform _overlayViewParentTransform;
     [SerializeField]
-    private OverlayView _titleOverlayView;
+    private TitleOverlayView _titleOverlayView;
     [SerializeField]
     private EndGameOverlayView _endGameOverlayView;
 
     [Header("Prefabs")]
     [SerializeField]
     private GameView _gameViewPrefab;
-    [SerializeField]
-    private OverlayView _overlayViewPrefab;
 
     [Header("Scriptable Objects")]
     [SerializeField]
@@ -71,7 +69,6 @@ public partial class GameManager : MonoBehaviour, IGameManager
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        this.Log("Creating game.");
         // Only default for now
         _currentGameModeDef = GameModeDefList.GetDefById(_selectedGameMode);
         _currentGameModeRenderDef = GetGameModeRenderDef(_selectedGameMode);
@@ -258,7 +255,7 @@ public partial class GameManager : MonoBehaviour, IGameManager
     {
         if (_titleOverlayView != null)
         {
-            OverlayViewModel titleViewModel = new OverlayViewModel();
+            TitleOverlayViewModel titleViewModel = new TitleOverlayViewModel();
             _titleOverlayView.SetViewModel(titleViewModel);
         }
 
