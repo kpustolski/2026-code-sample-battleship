@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -8,12 +9,14 @@ public class GameViewModel : IViewModel
     public ObservableList<Point> OccupiedPointList {get; set;} = new();
     public ObservableList<ShipDto> ShipDtoList {get; set;} = new();
     public ObservableProperty<int> TotalAttemptsLeft {get; set;} = new();
+    public ObservableProperty<bool> IsContinueButtonActive {get; set;} = new();
     #endregion
 
     #region Properties
     public Id<GameMode> GameModeId => _gameModeId;
     public List<Point> PointMap => _gameManager.PointMap;
     public List<ShipDto> StartingShipDtoList => _gameManager.StartingShipDtoList;
+    public Action ContinueButtonCallback {get; private set;}
     #endregion
 
     #region Observable Properties
@@ -22,9 +25,12 @@ public class GameViewModel : IViewModel
     #endregion
 
     #region Public Functions
-    public GameViewModel(IGameManager gameManager)
+    public GameViewModel(IGameManager gameManager, bool isContinueButtonActive = false, Action continueButtonCallback = null)
     {
         _gameManager = gameManager;
+
+        ContinueButtonCallback = continueButtonCallback;
+        SetIsContinueButtonActive(isContinueButtonActive);
     }
 
     public ShipRenderDef GetShipRenderDefByPoint(Point point)
@@ -87,9 +93,15 @@ public class GameViewModel : IViewModel
         TotalAttemptsLeft.SetAsMutable(attemptsLeft);
     }
 
+    public void SetIsContinueButtonActive(bool isActive)
+    {
+        IsContinueButtonActive.SetAsMutable(isActive);
+    }
+
     public void Reset(Id<GameMode> gameModeId)
     {
         _gameModeId = gameModeId;
+        SetIsContinueButtonActive(false);
     }
     #endregion
 }

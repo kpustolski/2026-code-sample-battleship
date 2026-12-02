@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
 {
@@ -14,6 +15,10 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
     private Transform _shipHealthViewParentTransform;
     [SerializeField]
     private TextMeshProUGUI _totalAttemptsLeftText;
+    [SerializeField]
+    private Button _continueButton;
+    [SerializeField]
+    private RectTransform _continueButtonContainer;
 
     [Header("Prefabs")]
     [SerializeField]
@@ -40,6 +45,12 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         CreateTileMap();
         CreateShipHealthViews();
         SubscribeToViewModel(ViewModel);
+
+        // First unsubscribe button callbacks to avoid any
+        // duplicate assignments to the OnClick listener.
+        // Then subscribe once more.
+        UnsubscribeToButtonCallbacks();
+        SubscribeToButtonCallbacks();
     }
     #endregion
 
@@ -54,6 +65,7 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         viewModel.OccupiedPointList.Subscribe(OnOccupiedPointListChange);
         viewModel.ShipDtoList.Subscribe(OnShipDtoListChange);
         viewModel.TotalAttemptsLeft.Subscribe(OnTotalAttemptsLeftChange);
+        viewModel.IsContinueButtonActive.Subscribe(OnIsContinueButtonActiveChange);
     }
 
     private void UnSubscribeToViewModel(GameViewModel viewModel)
@@ -66,6 +78,23 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         viewModel.OccupiedPointList.Unsubscribe(OnOccupiedPointListChange);
         viewModel.ShipDtoList.Unsubscribe(OnShipDtoListChange);
         viewModel.TotalAttemptsLeft.Unsubscribe(OnTotalAttemptsLeftChange);
+        viewModel.IsContinueButtonActive.Unsubscribe(OnIsContinueButtonActiveChange);
+    }
+
+    private void SubscribeToButtonCallbacks()
+    {
+        if (_continueButton != null)
+        {
+            _continueButton.onClick.AddListener(OnContinueButtonClicked);   
+        }
+    }
+
+    private void UnsubscribeToButtonCallbacks()
+    {
+        if (_continueButton != null)
+        {
+            _continueButton.onClick.RemoveListener(OnContinueButtonClicked);
+        }
     }
     #endregion
     
@@ -140,6 +169,26 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         }
 
         _totalAttemptsLeftText.text = attemptsLeftString;
+    }
+
+    private void OnIsContinueButtonActiveChange(bool _, bool newValue)
+    {
+        if (_continueButtonContainer == null)
+        {
+            return;
+        }
+
+        _continueButtonContainer.gameObject.SetActive(newValue);
+    }
+
+    private void OnContinueButtonClicked()
+    {
+        if (_continueButton == null)
+        {
+            return;
+        }
+
+        ViewModel.ContinueButtonCallback?.Invoke();
     }
     #endregion
 

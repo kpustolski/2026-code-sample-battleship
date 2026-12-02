@@ -178,6 +178,9 @@ public partial class GameManager : MonoBehaviour, IGameManager
         _endGameOverlayView.ViewModel.SetSubtitleText(titleTextString);
         _endGameOverlayView.ViewModel.PlayAgainCallback = ResetGameView;
         _endGameOverlayView.ViewModel.SetShowOverlayView(true);
+
+        // Enable the 'continue button' incase the player wants to view their results.
+        _currentGameView.ViewModel.SetIsContinueButtonActive(true);
     }
     #endregion
 
