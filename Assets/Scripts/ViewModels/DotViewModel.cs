@@ -6,12 +6,12 @@ public class DotViewModel : IViewModel
     /// <summary>
     /// If true, the dot view game object is active in the object hierarchy.
     /// </summary>
-    public ObservableProperty<bool> IsGameObjectActive = new();
+    public ObservableProperty<bool> IsGameObjectActive {get; private set;} = new();
     /// <summary>
     /// If true, the dot view is in it's 'on' state.
     /// Otherwise it's in it's 'off' state.
     /// </summary>
-    public ObservableProperty<bool> IsToggleOn = new();
+    public ObservableProperty<bool> IsToggleOn {get; private set;} = new();
     #endregion
 
     #region Public functions

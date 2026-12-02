@@ -6,10 +6,10 @@ using System.Linq;
 public class GameViewModel : IViewModel
 {
     #region Observable Properties
-    public ObservableList<Point> OccupiedPointList {get; set;} = new();
-    public ObservableList<ShipDto> ShipDtoList {get; set;} = new();
-    public ObservableProperty<int> TotalAttemptsLeft {get; set;} = new();
-    public ObservableProperty<bool> IsContinueButtonActive {get; set;} = new();
+    public ObservableList<Point> OccupiedPointList {get; private set;} = new();
+    public ObservableList<ShipDto> ShipDtoList {get; private set;} = new();
+    public ObservableProperty<int> TotalAttemptsLeft {get; private set;} = new();
+    public ObservableProperty<bool> IsContinueButtonActive {get; private set;} = new();
     #endregion
 
     #region Properties

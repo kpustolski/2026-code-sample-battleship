@@ -3,8 +3,8 @@ using System;
 public class EndGameOverlayViewModel : IViewModel
 {
     #region Observable Properties
-    public ObservableProperty<string> SubtitleTextString = new();
-    public ObservableProperty<bool> ShowOverlayView = new();
+    public ObservableProperty<string> SubtitleTextString {get; private set;} = new();
+    public ObservableProperty<bool> ShowOverlayView {get; private set;} = new();
     #endregion
 
     #region Properties

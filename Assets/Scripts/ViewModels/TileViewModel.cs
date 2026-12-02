@@ -10,10 +10,10 @@ public class TileViewModel : IViewModel
     #endregion
 
     #region Observable Properties
-    public ObservableProperty<Color> DebugColor {get; set;} = new();
-    public ObservableProperty<Sprite> Sprite {get; set;} = new();
-    public ObservableProperty<float> CoverCanvasGroupAlpha {get; set;} = new();
-    public ObservableProperty<bool> IsButtonInteractable {get; set;} = new();
+    public ObservableProperty<Color> DebugColor {get; private set;} = new();
+    public ObservableProperty<Sprite> Sprite {get; private set;} = new();
+    public ObservableProperty<float> CoverCanvasGroupAlpha {get; private set;} = new();
+    public ObservableProperty<bool> IsButtonInteractable {get; private set;} = new();
     #endregion
 
     #region Properties

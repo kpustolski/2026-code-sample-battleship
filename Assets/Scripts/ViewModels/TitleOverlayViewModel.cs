@@ -3,7 +3,7 @@ using System;
 public class TitleOverlayViewModel : IViewModel
 {
     #region Observable Properties
-    public ObservableProperty<bool> ShowOverlayView = new();
+    public ObservableProperty<bool> ShowOverlayView {get; private set;} = new();
     #endregion
     
     #region Public Functions

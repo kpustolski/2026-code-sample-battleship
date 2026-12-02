@@ -2,7 +2,7 @@
 public class ShipHealthViewModel : IViewModel
 {
     #region Observable Properties
-    public ObservableProperty<int> Health = new();
+    public ObservableProperty<int> Health {get; private set;} = new();
     #endregion
 
     #region Properties
