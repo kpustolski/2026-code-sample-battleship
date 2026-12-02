@@ -50,7 +50,6 @@ public partial class GameManager : MonoBehaviour, IGameManager
     private List<Point> _pointMap = new();
     private List<ShipDef> _currentShipDefList = new();
     private GameView _currentGameView;
-    private GameViewModel _currentGameViewModel;
     private int _totalAttemptsLeft;
     #endregion
 
@@ -115,7 +114,7 @@ public partial class GameManager : MonoBehaviour, IGameManager
         bool didHitShip = false;
         // Decrease the number of attempts left.
         _totalAttemptsLeft = Mathf.Max(0, _totalAttemptsLeft - 1);
-        _currentGameViewModel.SetTotalAttemptsLeft(_totalAttemptsLeft);
+        _currentGameView.ViewModel.SetTotalAttemptsLeft(_totalAttemptsLeft);
 
         // See if there is a ship at the point passed in.
         // [Key: Ship Id, Value: Health]
@@ -135,7 +134,7 @@ public partial class GameManager : MonoBehaviour, IGameManager
 
             shipName = shipDef.Name;
             ShipDto shipDto = new ShipDto(shipId: shipLocation.Key, shipName ,health: _shipHealthList[shipLocation.Key]);
-            _currentGameViewModel.UpdateShipDto(shipDto);
+            _currentGameView.ViewModel.UpdateShipDto(shipDto);
 
             didHitShip = true;
         }
@@ -163,6 +162,7 @@ public partial class GameManager : MonoBehaviour, IGameManager
         _shipLocations.Clear();
         _shipHealthList.Clear();
         _startingShipDtoList.Clear();
+        
         CreateGameView(_currentGameModeDef);
     }
     #endregion
@@ -200,26 +200,32 @@ public partial class GameManager : MonoBehaviour, IGameManager
         {
             // I want to only need to have to create the game view model once instead
             // of making it each time.
-            _currentGameViewModel = new GameViewModel(this);        
+            GameViewModel viewModel = new GameViewModel(
+                gameManager: this, 
+                continueButtonCallback: () =>
+                {
+                    _endGameOverlayView.ViewModel.SetShowOverlayView(true);
+                });
+
             _currentGameView = Instantiate(_gameViewPrefab, _gameViewParentTransform);
-            _currentGameView.SetViewModel(_currentGameViewModel);
+            _currentGameView.SetViewModel(viewModel);
         }
 
         // If the game view already exists, then we need to reset the gameViewModel.
-        _currentGameViewModel.Reset(def.Id);
+        _currentGameView.ViewModel.Reset(def.Id);
 
         // Set the number of attempts the player has to win the game.
         _totalAttemptsLeft = def.TotalAttempts;
-        _currentGameViewModel.SetTotalAttemptsLeft(_totalAttemptsLeft);
+        _currentGameView.ViewModel.SetTotalAttemptsLeft(_totalAttemptsLeft);
 
         // Make occupied points a property.
         var occupiedPoints = GetOccupiedPoints();
-        _currentGameViewModel.SetOccupiedPointList(occupiedPoints);
+        _currentGameView.ViewModel.SetOccupiedPointList(occupiedPoints);
         
         // Set up the starting ShipDto list in the Game View Model.
         // the Game View Model will hold a copy of this list
         // that will then be modified as the game progresses.
-        _currentGameViewModel.SetShipDtoList(StartingShipDtoList);
+        _currentGameView.ViewModel.SetShipDtoList(StartingShipDtoList);
     }
 
     private void CreatePointMap(GameModeDef def)

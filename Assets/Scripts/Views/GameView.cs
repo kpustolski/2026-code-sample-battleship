@@ -22,8 +22,11 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
     private ShipHealthView _shipHealthViewPrefab;
     #endregion
 
+    #region Properties
+    public GameViewModel ViewModel {get; private set;}
+    #endregion
+
     #region Private Variables
-    private GameViewModel _gameViewModel;
     private List<TileView> _tileViewList = new List<TileView>();
     private List<ShipHealthView> _shipHealthViewList = new List<ShipHealthView>();
     #endregion
@@ -31,12 +34,12 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
     #region IViewModelReceiver Functions
     public void SetViewModel(GameViewModel viewModel)
     {
-        UnSubscribeToViewModel(_gameViewModel);
-        _gameViewModel = viewModel;
+        UnSubscribeToViewModel(ViewModel);
+        ViewModel = viewModel;
         
         CreateTileMap();
         CreateShipHealthViews();
-        SubscribeToViewModel(_gameViewModel);
+        SubscribeToViewModel(ViewModel);
     }
     #endregion
 
@@ -84,7 +87,7 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
                 TileView tileView = _tileViewList.FirstOrDefault(view => view.ViewModel.Point.Equals(occupiedPoint));
                 if (tileView != default)
                 {
-                    var renderDef = _gameViewModel.GetShipRenderDefByPoint(occupiedPoint);
+                    var renderDef = ViewModel.GetShipRenderDefByPoint(occupiedPoint);
                     tileView.ViewModel.SetRenderDef(renderDef);
                 }
             }
@@ -146,9 +149,9 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         // If tile views don't exist yet, create a new series of them.
         if (_tileViewList.Count == 0)
         {
-            foreach (var point in _gameViewModel.PointMap)
+            foreach (var point in ViewModel.PointMap)
             {
-                TileViewModel viewModel = _gameViewModel.CreateTileViewModel(point);
+                TileViewModel viewModel = ViewModel.CreateTileViewModel(point);
                 TileView newView = CreateTileView(point);
                 newView.SetViewModel(viewModel);
 
@@ -162,10 +165,10 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         // If ship health views don't exist yet, create a new series of them.
         if (_shipHealthViewList.Count == 0)
         {
-            foreach (var ship in _gameViewModel.StartingShipDtoList)
+            foreach (var ship in ViewModel.StartingShipDtoList)
             {
-                ShipRenderDef renderDef = _gameViewModel.GetShipRenderDefById(ship.ShipId);
-                ShipHealthViewModel viewModel = _gameViewModel.CreateShipHealthViewModel(ship.ShipId, ship.ShipName, ship.Health, renderDef);
+                ShipRenderDef renderDef = ViewModel.GetShipRenderDefById(ship.ShipId);
+                ShipHealthViewModel viewModel = ViewModel.CreateShipHealthViewModel(ship.ShipId, ship.ShipName, ship.Health, renderDef);
                 ShipHealthView newView = CreateShipHealthView(ship.ShipId);
                 newView.SetViewModel(viewModel);
 
