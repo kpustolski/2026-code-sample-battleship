@@ -11,7 +11,7 @@ https://github.com/user-attachments/assets/19a6930a-022d-4bdd-af08-1269df590097
 
 ## Debug Icons
 
-The following icons were used as placeholders during development of the project. The final version of the game does not include them.
+The following icons were used as placeholders during development of the project. The final version of the game will not include them.
 
 * Ship by Maan Icons from <a href="https://thenounproject.com/browse/icons/term/ship/" target="_blank" title="Ship Icons">Noun Project</a> (CC BY 3.0)
 * sailboat by kusuma potter from <a href="https://thenounproject.com/browse/icons/term/sailboat/" target="_blank" title="sailboat Icons">Noun Project</a> (CC BY 3.0)
