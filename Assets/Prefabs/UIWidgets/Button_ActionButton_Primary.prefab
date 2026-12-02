@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 8344885539438013840}
   - component: {fileID: 5960936333283323185}
   m_Layer: 5
-  m_Name: Button_ActionButton
+  m_Name: Button_ActionButton_Primary
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36,8 +36,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 247.8, y: 51.5}
+  m_AnchoredPosition: {x: 0, y: 4.7145}
+  m_SizeDelta: {x: 350, y: 73}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &121354066932006544
 CanvasRenderer:
@@ -67,7 +67,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: f7a7eae3dc72748598b61c24e79854bb, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 206eca6b6f71c4fc8b7911c9538c36fc, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
