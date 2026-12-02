@@ -1,19 +1,22 @@
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 public class GameViewModel : IViewModel
 {
     #region Observable Properties
-    public ObservableList<Point> OccupiedPointList {get; set;} = new();
-    public ObservableList<ShipDto> ShipDtoList {get; set;} = new();
-    public ObservableProperty<int> TotalAttemptsLeft {get; set;} = new();
+    public ObservableList<Point> OccupiedPointList {get; private set;} = new();
+    public ObservableList<ShipDto> ShipDtoList {get; private set;} = new();
+    public ObservableProperty<int> TotalAttemptsLeft {get; private set;} = new();
+    public ObservableProperty<bool> IsContinueButtonActive {get; private set;} = new();
     #endregion
 
     #region Properties
     public Id<GameMode> GameModeId => _gameModeId;
     public List<Point> PointMap => _gameManager.PointMap;
     public List<ShipDto> StartingShipDtoList => _gameManager.StartingShipDtoList;
+    public Action ContinueButtonCallback {get; private set;}
     #endregion
 
     #region Observable Properties
@@ -22,14 +25,22 @@ public class GameViewModel : IViewModel
     #endregion
 
     #region Public Functions
-    public GameViewModel(IGameManager gameManager)
+    public GameViewModel(IGameManager gameManager, bool isContinueButtonActive = false, Action continueButtonCallback = null)
     {
         _gameManager = gameManager;
+
+        ContinueButtonCallback = continueButtonCallback;
+        SetIsContinueButtonActive(isContinueButtonActive);
     }
 
     public ShipRenderDef GetShipRenderDefByPoint(Point point)
     {
         return _gameManager.GetShipRenderDefByPoint(point);
+    }
+
+    public ShipRenderDef GetShipRenderDefById(Id<Ship> shipId)
+    {
+        return _gameManager.GetShipRenderDefById(shipId);
     }
 
     /// <summary>
@@ -48,9 +59,9 @@ public class GameViewModel : IViewModel
     /// This helper can be placed in GameView.cs, but I wanted to keep the view model
     /// helpers together for organizaitonal purposes.
     /// </summary>
-    public ShipHealthViewModel CreateShipHealthViewModel(Id<Ship> shipId, int startingHealth)
+    public ShipHealthViewModel CreateShipHealthViewModel(Id<Ship> shipId, string shipName, int startingHealth, ShipRenderDef renderDef)
     {
-        ShipHealthViewModel newViewModel = new ShipHealthViewModel(shipId, startingHealth);
+        ShipHealthViewModel newViewModel = new ShipHealthViewModel(shipId, shipName, startingHealth, renderDef);
         return newViewModel;
     }
 
@@ -82,9 +93,15 @@ public class GameViewModel : IViewModel
         TotalAttemptsLeft.SetAsMutable(attemptsLeft);
     }
 
+    public void SetIsContinueButtonActive(bool isActive)
+    {
+        IsContinueButtonActive.SetAsMutable(isActive);
+    }
+
     public void Reset(Id<GameMode> gameModeId)
     {
         _gameModeId = gameModeId;
+        SetIsContinueButtonActive(false);
     }
     #endregion
 }

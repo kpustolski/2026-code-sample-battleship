@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
 {
@@ -14,6 +15,10 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
     private Transform _shipHealthViewParentTransform;
     [SerializeField]
     private TextMeshProUGUI _totalAttemptsLeftText;
+    [SerializeField]
+    private Button _continueButton;
+    [SerializeField]
+    private RectTransform _continueButtonContainer;
 
     [Header("Prefabs")]
     [SerializeField]
@@ -22,26 +27,30 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
     private ShipHealthView _shipHealthViewPrefab;
     #endregion
 
+    #region Properties
+    public GameViewModel ViewModel {get; private set;}
+    #endregion
+
     #region Private Variables
-    private GameViewModel _gameViewModel;
-
-    //TODO Better way to store views and their view models?
     private List<TileView> _tileViewList = new List<TileView>();
-    private List<TileViewModel> _tileViewModelList = new List<TileViewModel>();
-
     private List<ShipHealthView> _shipHealthViewList = new List<ShipHealthView>();
-    private List<ShipHealthViewModel> _shipHealthViewModelList = new List<ShipHealthViewModel>();
     #endregion
 
     #region IViewModelReceiver Functions
     public void SetViewModel(GameViewModel viewModel)
     {
-        UnSubscribeToViewModel(_gameViewModel);
-        _gameViewModel = viewModel;
+        UnSubscribeToViewModel(ViewModel);
+        ViewModel = viewModel;
         
         CreateTileMap();
         CreateShipHealthViews();
-        SubscribeToViewModel(_gameViewModel);
+        SubscribeToViewModel(ViewModel);
+
+        // First unsubscribe button callbacks to avoid any
+        // duplicate assignments to the OnClick listener.
+        // Then subscribe once more.
+        UnsubscribeToButtonCallbacks();
+        SubscribeToButtonCallbacks();
     }
     #endregion
 
@@ -56,6 +65,7 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         viewModel.OccupiedPointList.Subscribe(OnOccupiedPointListChange);
         viewModel.ShipDtoList.Subscribe(OnShipDtoListChange);
         viewModel.TotalAttemptsLeft.Subscribe(OnTotalAttemptsLeftChange);
+        viewModel.IsContinueButtonActive.Subscribe(OnIsContinueButtonActiveChange);
     }
 
     private void UnSubscribeToViewModel(GameViewModel viewModel)
@@ -68,6 +78,23 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         viewModel.OccupiedPointList.Unsubscribe(OnOccupiedPointListChange);
         viewModel.ShipDtoList.Unsubscribe(OnShipDtoListChange);
         viewModel.TotalAttemptsLeft.Unsubscribe(OnTotalAttemptsLeftChange);
+        viewModel.IsContinueButtonActive.Unsubscribe(OnIsContinueButtonActiveChange);
+    }
+
+    private void SubscribeToButtonCallbacks()
+    {
+        if (_continueButton != null)
+        {
+            _continueButton.onClick.AddListener(OnContinueButtonClicked);   
+        }
+    }
+
+    private void UnsubscribeToButtonCallbacks()
+    {
+        if (_continueButton != null)
+        {
+            _continueButton.onClick.RemoveListener(OnContinueButtonClicked);
+        }
     }
     #endregion
     
@@ -86,11 +113,11 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
 
             foreach (Point occupiedPoint in newValue)
             {
-                TileViewModel tileViewModel = _tileViewModelList.FirstOrDefault(viewModel => viewModel.Point.Equals(occupiedPoint));
-                if (tileViewModel != default)
+                TileView tileView = _tileViewList.FirstOrDefault(view => view.ViewModel.Point.Equals(occupiedPoint));
+                if (tileView != default)
                 {
-                    var renderDef = _gameViewModel.GetShipRenderDefByPoint(occupiedPoint);
-                    tileViewModel?.SetRenderDef(renderDef);
+                    var renderDef = ViewModel.GetShipRenderDefByPoint(occupiedPoint);
+                    tileView.ViewModel.SetRenderDef(renderDef);
                 }
             }
         }
@@ -106,10 +133,10 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         {
             foreach (ShipDto ship in newValue)
             {
-                var viewModel = _shipHealthViewModelList.FirstOrDefault(viewModel => viewModel.ShipId == ship.ShipId);
-                if (viewModel != null)
+                ShipHealthView view = _shipHealthViewList.FirstOrDefault(view => view.ViewModel.ShipId == ship.ShipId);
+                if (view != null)
                 {
-                    viewModel.SetHealth(ship.Health);
+                    view.ViewModel.SetHealth(ship.Health);
                 }
                 else
                 {
@@ -125,13 +152,43 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
 
     private void OnTotalAttemptsLeftChange(int _, int newValue)
     {
-        this.Log($"newValue: {newValue}");
+        // In a more complex project, there would be a whole localization system that
+        // would map to the appropriate text. However, since this project's scope
+        // does not include localization, I'm setting the text directly in code.
+        string attemptsLeftString = $"Total Attempts Left: {newValue}";
+
         if (_totalAttemptsLeftText == null)
         {
             return;
         }
 
-        _totalAttemptsLeftText.text = $"Total Attempts Left: {newValue}";
+        // Change the color of the number string to red once the color passes a specific threshold.
+        if (newValue <= Constants.AttemptsLeftColorThreshold)
+        {
+            attemptsLeftString = $"Total Attempts Left: <color=\"red\">{newValue}</color>";
+        }
+
+        _totalAttemptsLeftText.text = attemptsLeftString;
+    }
+
+    private void OnIsContinueButtonActiveChange(bool _, bool newValue)
+    {
+        if (_continueButtonContainer == null)
+        {
+            return;
+        }
+
+        _continueButtonContainer.gameObject.SetActive(newValue);
+    }
+
+    private void OnContinueButtonClicked()
+    {
+        if (_continueButton == null)
+        {
+            return;
+        }
+
+        ViewModel.ContinueButtonCallback?.Invoke();
     }
     #endregion
 
@@ -141,14 +198,13 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         // If tile views don't exist yet, create a new series of them.
         if (_tileViewList.Count == 0)
         {
-            foreach (var point in _gameViewModel.PointMap)
+            foreach (var point in ViewModel.PointMap)
             {
-                TileViewModel viewModel = _gameViewModel.CreateTileViewModel(point);
+                TileViewModel viewModel = ViewModel.CreateTileViewModel(point);
                 TileView newView = CreateTileView(point);
                 newView.SetViewModel(viewModel);
 
                 _tileViewList.Add(newView);
-                _tileViewModelList.Add(viewModel);
             }
         }
     }
@@ -158,14 +214,14 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         // If ship health views don't exist yet, create a new series of them.
         if (_shipHealthViewList.Count == 0)
         {
-            foreach (var ship in _gameViewModel.StartingShipDtoList)
+            foreach (var ship in ViewModel.StartingShipDtoList)
             {
-                ShipHealthViewModel viewModel = _gameViewModel.CreateShipHealthViewModel(ship.ShipId, ship.Health);
+                ShipRenderDef renderDef = ViewModel.GetShipRenderDefById(ship.ShipId);
+                ShipHealthViewModel viewModel = ViewModel.CreateShipHealthViewModel(ship.ShipId, ship.ShipName, ship.Health, renderDef);
                 ShipHealthView newView = CreateShipHealthView(ship.ShipId);
                 newView.SetViewModel(viewModel);
 
                 _shipHealthViewList.Add(newView);
-                _shipHealthViewModelList.Add(viewModel);      
             }
         }
     }
@@ -178,7 +234,7 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         }
 
         TileView newView = Instantiate(_tileViewPrefab, _tileViewParentTransform);
-        newView.gameObject.name = $"Tile_{point}";
+        newView.gameObject.name = $"{nameof(TileView)}_{point}";
 
         return newView;
     }
@@ -191,7 +247,7 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
         }
 
         ShipHealthView newView = Instantiate(_shipHealthViewPrefab, _shipHealthViewParentTransform);
-        newView.gameObject.name = $"HealthView_{shipId}";
+        newView.gameObject.name = $"{nameof(ShipHealthView)}_{shipId}";
 
         return newView;
     }
@@ -200,17 +256,17 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
     #region Reset Functions
     private void ResetTileMap()
     {
-        foreach (var viewModel in _tileViewModelList)
+        foreach (var viewModel in _tileViewList)
         {
-            viewModel.Reset();
+            viewModel.ViewModel.Reset();
         }
     }
 
     private void ResetShipHealthViews()
     {
-        foreach (var viewModel in _shipHealthViewModelList)
+        foreach (var view in _shipHealthViewList)
         {
-            viewModel.Reset();
+            view.ViewModel.Reset();
         }
     }
     #endregion
