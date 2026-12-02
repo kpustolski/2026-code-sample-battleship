@@ -16,6 +16,10 @@ public partial class GameManager : MonoBehaviour, IGameManager
     private Transform _gameViewParentTransform;
     [SerializeField]
     private Transform _overlayViewParentTransform;
+    [SerializeField]
+    private OverlayView _titleOverlayView;
+    [SerializeField]
+    private EndGameOverlayView _endGameOverlayView;
 
     [Header("Prefabs")]
     [SerializeField]
@@ -47,9 +51,6 @@ public partial class GameManager : MonoBehaviour, IGameManager
     private List<ShipDto> _startingShipDtoList = new();
     private List<Point> _pointMap = new();
     private List<ShipDef> _currentShipDefList = new();
-
-    private OverlayView _currentGameOverOverlayView;
-    private OverlayView _currentTitleOverlayView;
     private GameView _currentGameView;
     private GameViewModel _currentGameViewModel;
     private int _totalAttemptsLeft;
@@ -76,8 +77,8 @@ public partial class GameManager : MonoBehaviour, IGameManager
         _currentGameModeRenderDef = GetGameModeRenderDef(_selectedGameMode);
 
         CreatePointMap(_currentGameModeDef);
+        SetupOverlayViews();
         ResetGameView();
-        CreateTitleOverlayView();
 
         //!Debug
         _debugKeyboard = Keyboard.current;
@@ -143,20 +144,16 @@ public partial class GameManager : MonoBehaviour, IGameManager
         }
 
         // Check for win condition.
+        // TODO: Create delay before end screen appears.
         bool allShipsSunk = _shipHealthList.All(ship => ship.Value == 0);
         if (allShipsSunk)
         {
-            UpdateGameOverOverlayView(
-                titleTextString: Constants.YouWinString, 
-                actionButtonTextString: Constants.PlayAgainString,
-                showView: true);
+            ShowEndGameOverlayView(Constants.YouWinString);
         }
 
         if (!allShipsSunk && _totalAttemptsLeft <= 0)
         {
-            UpdateGameOverOverlayView(titleTextString: Constants.YouLoseString, 
-            actionButtonTextString: Constants.PlayAgainString,
-            showView: true);
+            ShowEndGameOverlayView(Constants.YouLoseString);
         }
         
         return didHitShip;
@@ -164,17 +161,26 @@ public partial class GameManager : MonoBehaviour, IGameManager
 
     public void ResetGameView()
     {
-        if (_currentGameOverOverlayView != null && _currentGameOverOverlayView.ViewModel != null)
-        {
-            _currentGameOverOverlayView.ViewModel.SetShowOverlayView(false);
-        }
-
         // Reset Game Locations.
         // Use the same game mode def as before.
         _shipLocations.Clear();
         _shipHealthList.Clear();
         _startingShipDtoList.Clear();
         CreateGameView(_currentGameModeDef);
+    }
+    #endregion
+
+    #region Show Helpers
+    private void ShowEndGameOverlayView(string titleTextString)
+    {
+        if (_endGameOverlayView == null || _endGameOverlayView.ViewModel == null)
+        {
+            return;
+        }
+
+        _endGameOverlayView.ViewModel.SetSubtitleText(titleTextString);
+        _endGameOverlayView.ViewModel.PlayAgainCallback = ResetGameView;
+        _endGameOverlayView.ViewModel.SetShowOverlayView(true);
     }
     #endregion
 
@@ -245,66 +251,32 @@ public partial class GameManager : MonoBehaviour, IGameManager
             }
         }
     }
-
-    //TODO: Create different overlay for title screen.
-    private void CreateTitleOverlayView()
-    {
-        if (_overlayViewPrefab == null)
-        {
-            this.LogError("_overlayViewPrefab is null. Unable to create overlay view.");
-            return;
-        }
-
-        OverlayViewModel viewModel = new OverlayViewModel(
-            titleTextString: "Welcome!",
-            actionButtonTextString: "Play",
-            showView: true,
-            actionButtonCallback: null
-            );
-        
-        _currentTitleOverlayView = Instantiate(_overlayViewPrefab, _overlayViewParentTransform);
-        _currentTitleOverlayView.SetViewModel(viewModel);
-    }
-
-    //TODO: Create different overlay for end game screen.
-    private void UpdateGameOverOverlayView(string titleTextString, string actionButtonTextString, bool showView)
-    {
-        if (_overlayViewPrefab == null)
-        {
-            this.LogError("_overlayViewPrefab is null. Unable to create overlay view.");
-            return;
-        }
-
-        // Create a new game over overlay view if one hasn't been created yet.
-        // This view will persist in the object hierarchy after it is created.
-        if (_currentGameOverOverlayView == null)
-        {
-            OverlayViewModel viewModel = new OverlayViewModel(
-                titleTextString: titleTextString,
-                actionButtonTextString: actionButtonTextString,
-                showView: showView,
-                actionButtonCallback: ()=>
-                {
-                    ResetGameView();
-                });
-
-            _currentGameOverOverlayView = Instantiate(_overlayViewPrefab, _overlayViewParentTransform);
-            _currentGameOverOverlayView.SetViewModel(viewModel);
-        }
-        // Otherwise a game overlay view already exists.
-        else
-        {
-            if (!string.IsNullOrEmpty(titleTextString))
-            {
-                _currentGameOverOverlayView.ViewModel.SetTitleTextString(titleTextString);
-            }
-        }
-
-        _currentGameOverOverlayView.ViewModel.SetShowOverlayView(showView);
-    }
     #endregion
 
-    #region Set Helpers 
+    #region Set Helpers
+    private void SetupOverlayViews()
+    {
+        if (_titleOverlayView != null)
+        {
+            OverlayViewModel titleViewModel = new OverlayViewModel();
+            _titleOverlayView.SetViewModel(titleViewModel);
+        }
+
+        if (_endGameOverlayView != null)
+        {
+            EndGameOverlayViewModel endGameViewModel = new EndGameOverlayViewModel(
+                subtitleTextString: "",
+                showView: false,
+                playAgainCallback: () =>
+                {
+                    ResetGameView();
+                }
+            );
+            
+            _endGameOverlayView.SetViewModel(endGameViewModel);
+        }
+    }
+
     private void SetShipLocations(List<ShipDef> shipDefs)
     {
         if (_pointMap.Count == 0)
