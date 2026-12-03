@@ -1,7 +1,12 @@
 using System;
 using System.Collections.Generic;
 
-//? How was DidChange cleaned up when a view model was removed?
+/// <summary>
+/// A property that notifies any subscribed callbacks
+/// if it's value changes.
+/// Note: Written with suggestions from Claude Chat
+/// after reviewing Obervable Property pattern.
+/// </summary>
 public class ObservableProperty<T>
 {
     private T _value;
