@@ -21,8 +21,6 @@ public partial class GameManager : MonoBehaviour, IGameManager
     [SerializeField]
     private Transform _gameViewParentTransform;
     [SerializeField]
-    private Transform _overlayViewParentTransform;
-    [SerializeField]
     private TitleOverlayView _titleOverlayView;
     [SerializeField]
     private EndGameOverlayView _endGameOverlayView;

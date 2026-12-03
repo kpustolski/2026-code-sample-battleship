@@ -402,6 +402,22 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3826726136455769537, guid: 0ef485e4e85964751a93a59f291ed643, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826726136455769537, guid: 0ef485e4e85964751a93a59f291ed643, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826726136455769537, guid: 0ef485e4e85964751a93a59f291ed643, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826726136455769537, guid: 0ef485e4e85964751a93a59f291ed643, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5645959816556711698, guid: 0ef485e4e85964751a93a59f291ed643, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -672,7 +688,7 @@ MonoBehaviour:
   _selectedGameMode:
     _value: Default
   _gameViewParentTransform: {fileID: 180220801}
-  _overlayViewParentTransform: {fileID: 249790672}
+  _overlayViewParentTransform: {fileID: 0}
   _titleOverlayView: {fileID: 1940282206}
   _endGameOverlayView: {fileID: 841918885}
   _gameViewPrefab: {fileID: 285618285692175147, guid: 2c35089b334a549998838ad6526bae10, type: 3}
