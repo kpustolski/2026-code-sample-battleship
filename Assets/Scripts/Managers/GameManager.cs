@@ -95,20 +95,6 @@ public partial class GameManager : MonoBehaviour, IGameManager
     #endregion
 
     #region Public Functions
-    public ShipRenderDef GetShipRenderDefByPoint(Point point)
-    {
-        // Get the ship location
-        var shipLocation = GetShipLocation(point);
-
-        // shipLocation.Key is the ship id. 
-        return _currentGameModeRenderDef.GetShipRenderDefById(shipLocation.Key);
-    }
-
-    public ShipRenderDef GetShipRenderDefById(Id<Ship> shipId)
-    {
-        return _currentGameModeRenderDef.GetShipRenderDefById(shipId);
-    }
-
     public bool CheckForShipHit(Point point)
     {
         bool didHitShip = false;
@@ -455,6 +441,26 @@ public partial class GameManager : MonoBehaviour, IGameManager
     #endregion
 
     #region Get Helpers
+    /// <summary>
+    /// Helper for getting a ship's render def via a passed in Point.
+    /// </summary>
+    public ShipRenderDef GetShipRenderDefByPoint(Point point)
+    {
+        // Get the ship location
+        var shipLocation = GetShipLocationByPoint(point);
+
+        // shipLocation.Key is the ship id. 
+        return _currentGameModeRenderDef.GetShipRenderDefById(shipLocation.Key);
+    }
+
+    /// <summary>
+    /// Helper for getting a ship's render def via a passed in Id<Ship>.
+    /// </summary>
+    public ShipRenderDef GetShipRenderDefById(Id<Ship> shipId)
+    {
+        return _currentGameModeRenderDef.GetShipRenderDefById(shipId);
+    }
+
     private List<Point> GetOccupiedPoints()
     {
         List<Point> points = new();
