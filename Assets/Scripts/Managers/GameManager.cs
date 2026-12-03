@@ -4,6 +4,12 @@ using UnityEngine;
 using System.Linq;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Manages the setup and logic for the game.
+/// Note: This is a client-side only project.
+/// If this game had a server-side, a good chunk of this
+/// logic would be on the backend instead.
+/// </summary>
 public partial class GameManager : MonoBehaviour, IGameManager
 {
     #region Unity References
@@ -37,9 +43,6 @@ public partial class GameManager : MonoBehaviour, IGameManager
     private Dictionary<Id<Ship>, List<Point>> _shipLocations = new();
     /// <summary>
     /// Stores the health of each ship.
-    /// Ideally this would be stored on the backend, 
-    /// but it'll live in the GameManager.cs since this project is
-    /// Client Side only.
     /// </summary>
     private Dictionary<Id<Ship>, int> _shipHealthList = new();
     /// <summary>
@@ -68,7 +71,9 @@ public partial class GameManager : MonoBehaviour, IGameManager
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        // Only default for now
+        // The game mode is currently assigns through the GameManager component
+        // in the inspector. There is only one mode, 'Default', for now.
+        // However, the system is built to be scalable and be able to handle more than one.
         _currentGameModeDef = GameModeDefList.GetDefById(_selectedGameMode);
         _currentGameModeRenderDef = GetGameModeRenderDef(_selectedGameMode);
 
@@ -87,6 +92,8 @@ public partial class GameManager : MonoBehaviour, IGameManager
         if (_debugKeyboard == null)
             return;
 
+        // Debug cheat for development. Press space bar
+        // during a game to reset it.
         if (_debugKeyboard.spaceKey.wasPressedThisFrame)
         {
             ResetGameView();
@@ -95,6 +102,12 @@ public partial class GameManager : MonoBehaviour, IGameManager
     #endregion
 
     #region Public Functions
+    /// <summary>
+    /// Checks to see if the passed in point is where a ship is located
+    /// and handles logic for what occurs if a ship is 'hit'.
+    /// </summary>
+    /// <param name="point"></param>
+    /// <returns></returns>
     public bool CheckForShipHit(Point point)
     {
         bool didHitShip = false;
@@ -103,8 +116,8 @@ public partial class GameManager : MonoBehaviour, IGameManager
         _currentGameView.ViewModel.SetTotalAttemptsLeft(_totalAttemptsLeft);
 
         // See if there is a ship at the point passed in.
-        // [Key: Ship Id, Value: Health]
-        var shipLocation = GetShipLocation(point);
+        // [Key: Ship Id, Value: List<Point>]
+        var shipLocation = GetShipLocationByPoint(point);
 
         // A ship has been hit!
         if (shipLocation.Key != default && _shipHealthList.ContainsKey(shipLocation.Key))
@@ -141,6 +154,9 @@ public partial class GameManager : MonoBehaviour, IGameManager
         return didHitShip;
     }
 
+    /// <summary>
+    /// Resets the game view for a new game session.
+    /// </summary>
     public void ResetGameView()
     {
         // Reset Game Locations.
@@ -154,14 +170,17 @@ public partial class GameManager : MonoBehaviour, IGameManager
     #endregion
 
     #region Show Helpers
-    private void ShowEndGameOverlayView(string titleTextString)
+    /// <summary>
+    /// Sets up the state of the end game overlay view.
+    /// </summary>
+    private void ShowEndGameOverlayView(string subtitleTextString)
     {
         if (_endGameOverlayView == null || _endGameOverlayView.ViewModel == null)
         {
             return;
         }
 
-        _endGameOverlayView.ViewModel.SetSubtitleText(titleTextString);
+        _endGameOverlayView.ViewModel.SetSubtitleText(subtitleTextString);
         _endGameOverlayView.ViewModel.PlayAgainCallback = ResetGameView;
         _endGameOverlayView.ViewModel.SetShowOverlayView(true);
 
@@ -171,6 +190,9 @@ public partial class GameManager : MonoBehaviour, IGameManager
     #endregion
 
     #region Creation Helpers
+    /// <summary>
+    /// Handles setting up the game view for a game session.
+    /// </summary>
     private void CreateGameView(GameModeDef def)
     {
         if (def == null)
@@ -217,6 +239,10 @@ public partial class GameManager : MonoBehaviour, IGameManager
         _currentGameView.ViewModel.SetShipDtoList(StartingShipDtoList);
     }
 
+    /// <summary>
+    /// Creates a map of Points (x,y) based on the number of
+    /// rows and columns specified in the GameModeDef.
+    /// </summary>
     private void CreatePointMap(GameModeDef def)
     {
         if (def == null)
@@ -246,6 +272,10 @@ public partial class GameManager : MonoBehaviour, IGameManager
     #endregion
 
     #region Set Helpers
+    /// <summary>
+    /// Helper for setting up the Title and EndGame views
+    /// that live in the object hierarchy.
+    /// </summary>
     private void SetupOverlayViews()
     {
         if (_titleOverlayView != null)
@@ -269,6 +299,9 @@ public partial class GameManager : MonoBehaviour, IGameManager
         }
     }
 
+    /// <summary>
+    /// Handles setting up the ship locations within the PointMap.
+    /// </summary>
     private void SetShipLocations(List<ShipDef> shipDefs)
     {
         if (_pointMap.Count == 0)
@@ -408,6 +441,10 @@ public partial class GameManager : MonoBehaviour, IGameManager
         }
     }
 
+    /// <summary>
+    /// Sets up the Ship Health List to keep track of each ship's health.
+    /// A ship's starting health value is equal to it's size.
+    /// </summary>
     private void SetShipHealth(List<ShipDef> shipDefs)
     {
         if (shipDefs == null || shipDefs.Count == 0)
@@ -422,6 +459,12 @@ public partial class GameManager : MonoBehaviour, IGameManager
         }
     }
 
+    /// <summary>
+    /// Sets up the initial list of ship 'data transfer objects' (Dto)
+    /// that will be used to set up the Ship Health Views in Game View.
+    /// This was made to be seperate from the '_shipHealthList',
+    /// which is a dictionary whose values change over the course of the game.
+    /// </summary>
     private void SetShipDtoList(List<ShipDef> shipDefs)
     {
         List<ShipDto> shipList = new List<ShipDto>();
@@ -461,6 +504,9 @@ public partial class GameManager : MonoBehaviour, IGameManager
         return _currentGameModeRenderDef.GetShipRenderDefById(shipId);
     }
 
+    /// <summary>
+    /// Helper for getting all occupied Points on the Point Map.
+    /// </summary>
     private List<Point> GetOccupiedPoints()
     {
         List<Point> points = new();
@@ -473,6 +519,9 @@ public partial class GameManager : MonoBehaviour, IGameManager
         return points;
     }
 
+    /// <summary>
+    /// Helper for grabbing a game mode's render def via a passed in Id<GameMode>.
+    /// </summary>
     private GameModeRenderDef GetGameModeRenderDef(Id<GameMode> modeId)
     {
         if (_gameModeRenderDefs == null || _gameModeRenderDefs.Count == 0)
@@ -500,7 +549,11 @@ public partial class GameManager : MonoBehaviour, IGameManager
         return renderDef;
     }
 
-    private KeyValuePair<Id<Ship>, List<Point>> GetShipLocation(Point point)
+    /// <summary>
+    /// Helper for getting a ship's location via a Point passed in.
+    /// </summary>
+    /// <returns>(key: Id<Ship>, value: List<Point>)</returns>
+    private KeyValuePair<Id<Ship>, List<Point>> GetShipLocationByPoint(Point point)
     {
         var shipLocation = _shipLocations.FirstOrDefault((shipLoc =>
         {
