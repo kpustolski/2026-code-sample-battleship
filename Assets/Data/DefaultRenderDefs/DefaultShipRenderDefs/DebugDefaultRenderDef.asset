@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipRenderDef
   _shipId:
     _value: 
-  _shipSprite: {fileID: 21300000, guid: 2d9070c68c5824cd9b2bb35ee7419884, type: 3}
+  _shipSprite: {fileID: 21300000, guid: 5020923a7ef55453797a634fb481031f, type: 3}
   _debugColor: {r: 1, g: 1, b: 1, a: 1}
