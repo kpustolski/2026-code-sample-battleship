@@ -102,7 +102,6 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
     private void OnOccupiedPointListChange(List<Point> _, List<Point> newValue)
     {
         // Reset the Map if it exists
-        // TODO: Test try catch loop
         try
         {
             // Reset tile views
