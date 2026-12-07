@@ -2,6 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+/// <summary>
+/// An Observable Property, but for lists.
+/// It notifies subscribed callbacks when
+/// changes are made to it's value.
+/// Note: Written with suggestions from Claude Chat
+/// after reviewing Obervable Property pattern.
+/// </summary>
 public class ObservableList<T>
 {
     private List<T> _value = new List<T>();
@@ -17,7 +24,6 @@ public class ObservableList<T>
     public bool HasValue => Value != null;
     public event Action<List<T>, List<T>> DidChange;
 
-    //TODO: Must test. Is there a better way to compare?
     public void SetAsMutable(List<T> newValue)
     {
         List<T> oldValue = new List<T>(Value);
