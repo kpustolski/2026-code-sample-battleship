@@ -80,12 +80,12 @@ public class TileView : MonoBehaviour, IViewModelReceiver<TileViewModel>
     #endregion
 
     #region Subscription Callbacks
+    // TODO: Determine whether to keep this or not.
     private void OnColorChange(Color _, Color newValue)
     {
         if (_shipBackgroundComponent == null)
             return;
         
-        //! Temp
         _shipBackgroundComponent.color = newValue;
     }
 

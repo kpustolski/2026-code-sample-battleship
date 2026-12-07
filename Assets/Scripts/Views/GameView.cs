@@ -217,7 +217,7 @@ public class GameView : MonoBehaviour, IViewModelReceiver<GameViewModel>
             foreach (var ship in ViewModel.StartingShipDtoList)
             {
                 ShipRenderDef renderDef = ViewModel.GetShipRenderDefById(ship.ShipId);
-                ShipHealthViewModel viewModel = ViewModel.CreateShipHealthViewModel(ship.ShipId, ship.ShipName, ship.Health, renderDef);
+                ShipHealthViewModel viewModel = new ShipHealthViewModel(ship.ShipId, ship.ShipName, ship.Health, renderDef);
                 ShipHealthView newView = CreateShipHealthView(ship.ShipId);
                 newView.SetViewModel(viewModel);
 

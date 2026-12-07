@@ -7,7 +7,7 @@ public partial class GameManager
     #region Debug Functions
     public Color DebugGetShipColorByPoint(Point point)
     {
-        var shipLocation = GetShipLocation(point);
+        var shipLocation = GetShipLocationByPoint(point);
 
        return _currentGameModeRenderDef.GetShipRenderDefById(shipLocation.Key).DebugColor;
     }
