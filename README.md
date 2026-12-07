@@ -1,7 +1,22 @@
-# 2026-code-sample-battleship
-(Work-in-progress) Oh no! You sunk my battle ship! (Unity)(C#)
+> [!WARNING]
+> Mind the dust. This project is currently a work in progress!
 
-Mind the dust. This project is currently a work in progress!
+## Overview
+*Last Updated: 12.7.2026*
+
+* **Unity version:** 6000.5.2f1
+* **Design Goal:** Create a small game to review design patterns and concepts such as Model-View-ViewModel (MVVM), Strongly typed ids, observable properties, etc.
+* **Experience Goal:** Find and "sink" each ship before you run out of attempts to do so.
+
+I began this project as a way to review certain design patterns and concepts that I've worked with in the past. I also intended it to be a code sample to have in my back pocket incase a potential employer asks for it.
+
+Inspiration for this project comes from a mobile game called _Disco Zoo_ where the player must solve puzzles in order to rescue animals. I was considering rebuilding the puzzle as an exercise to work on in my spare time. Then I realized the game was pretty much Battleship, but with animals. Hence why I shifted over to focusing on building a one-player Battleship.
+
+In terms of visuals, I wouldn't consider myself a talented illustrator, and I do not wish to use genAI art. I wanted the UI to be something I could easily implement myself. This is why I based the look on New York Times games like Wordle. It's minimal and achievable within the realm of my skillset.
+
+## Todo:
+- [ ] Animations, VFX, etc.
+- [ ] SFX
 
 ## Work In Progress Video
 
