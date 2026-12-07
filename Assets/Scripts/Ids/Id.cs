@@ -3,6 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Template struct for creating strongly typed Ids.
+/// Written with suggestions from Claude Chat.
 /// Note: Would need to create JSON converter if I ever
 /// needed to serialize this.
 /// </summary>
